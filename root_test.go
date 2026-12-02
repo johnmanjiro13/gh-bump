@@ -23,6 +23,7 @@ type mockBumper struct {
 	bumpType           bump.BumpType
 	suffix             string
 	yes                bool
+	sign               bool
 }
 
 func (b *mockBumper) Bump() error {
@@ -85,6 +86,10 @@ func (b *mockBumper) WithSuffix(suffix string) {
 
 func (b *mockBumper) WithYes() {
 	b.yes = true
+}
+
+func (b *mockBumper) WithSign() {
+	b.sign = true
 }
 
 func TestNew(t *testing.T) {

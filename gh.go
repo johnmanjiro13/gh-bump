@@ -37,6 +37,23 @@ func (g *ghCLI) ViewRelease(repo string, isCurrent bool) (sout, eout *bytes.Buff
 }
 
 func (g *ghCLI) CreateRelease(version string, repo string, isCurrent bool, option *ReleaseOption) (sout, eout *bytes.Buffer, err error) {
+	if option.Sign {
+		if !isCurrent {
+			err = fmt.Errorf("signing tags is only supported for the current local repository (do not use --repo)")
+			return
+		}
+		tagArgs := []string{"tag", "-s", version, "-m", fmt.Sprintf("Release %s", version)}
+		if option.Target != "" {
+			tagArgs = append(tagArgs, option.Target)
+		}
+		if sout, eout, err = gitCmd(tagArgs...); err != nil {
+			return
+		}
+		if sout, eout, err = gitCmd("push", "origin", version); err != nil {
+			return
+		}
+	}
+
 	args := []string{"release", "create", version}
 	if len(option.AssetFiles) > 0 {
 		args = append(args, option.AssetFiles...)
@@ -69,6 +86,27 @@ func (g *ghCLI) CreateRelease(version string, repo string, isCurrent bool, optio
 		args = append(args, []string{"-t", option.Title}...)
 	}
 	sout, eout, err = gh(args...)
+	return
+}
+
+func gitCmd(args ...string) (sout, eout *bytes.Buffer, err error) {
+	sout = new(bytes.Buffer)
+	eout = new(bytes.Buffer)
+	bin, err := safeexec.LookPath("git")
+	if err != nil {
+		err = fmt.Errorf("could not find git. err: %w", err)
+		return
+	}
+
+	cmd := exec.Command(bin, args...)
+	cmd.Stdout = sout
+	cmd.Stderr = eout
+
+	err = cmd.Run()
+	if err != nil {
+		err = fmt.Errorf("failed to run git. err: %w, eout: %s", err, eout.String())
+		return
+	}
 	return
 }
 

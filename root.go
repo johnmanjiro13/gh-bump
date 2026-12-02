@@ -17,6 +17,7 @@ type Bumper interface {
 	WithBumpType(bumpType string) error
 	WithSuffix(suffix string)
 	WithYes()
+	WithSign()
 }
 
 func NewRootCmd(bumper Bumper) *cobra.Command {
@@ -34,6 +35,7 @@ func NewRootCmd(bumper Bumper) *cobra.Command {
 		bumpType           string
 		suffix             string
 		yes                bool
+		sign               bool
 	)
 	cmd := &cobra.Command{
 		Use:   "bump",
@@ -81,6 +83,9 @@ func NewRootCmd(bumper Bumper) *cobra.Command {
 			if yes {
 				bumper.WithYes()
 			}
+			if sign {
+				bumper.WithSign()
+			}
 			return bumper.Bump()
 		},
 	}
@@ -98,5 +103,6 @@ func NewRootCmd(bumper Bumper) *cobra.Command {
 	cmd.Flags().StringVar(&bumpType, "bump-type", "", "Bump type (major, minor or patch)")
 	cmd.Flags().StringVar(&suffix, "suffix", "", "Suffix for the version")
 	cmd.Flags().BoolVarP(&yes, "yes", "y", false, "Answer 'yes' to all questions")
+	cmd.Flags().BoolVarP(&sign, "sign", "s", false, "Create and push a GPG/SSH signed tag before creating the release")
 	return cmd
 }

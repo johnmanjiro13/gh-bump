@@ -397,3 +397,21 @@ func TestBumper_createRelease(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Equal(t, "v1.0.0", got)
 }
+
+func TestBumper_createRelease_sign(t *testing.T) {
+	ctrl := gomock.NewController(t)
+	defer ctrl.Finish()
+
+	gh := mock.NewMockGh(ctrl)
+	b := bump.NewBumper(gh)
+	b.WithSign()
+
+	const version = "v1.0.0"
+	gh.EXPECT().CreateRelease(version, b.Repository(), b.IsCurrent(), &bump.ReleaseOption{Sign: true}).
+		Return(bytes.NewBufferString(version), nil, nil)
+
+	got, err := bump.CreateRelease(b, version)
+	assert.NoError(t, err)
+	assert.Equal(t, "v1.0.0", got)
+}
+

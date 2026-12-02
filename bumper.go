@@ -34,6 +34,7 @@ type ReleaseOption struct {
 	Target             string
 	Title              string
 	AssetFiles         []string
+	Sign               bool
 }
 
 type bumper struct {
@@ -53,6 +54,7 @@ type bumper struct {
 	bumpType           BumpType
 	suffix             string
 	yes                bool
+	sign               bool
 }
 
 func NewBumper(gh Gh) *bumper {
@@ -128,6 +130,10 @@ func (b *bumper) WithSuffix(suffix string) {
 
 func (b *bumper) WithYes() {
 	b.yes = true
+}
+
+func (b *bumper) WithSign() {
+	b.sign = true
 }
 
 func (b *bumper) Bump() error {
@@ -291,6 +297,7 @@ func (b *bumper) createRelease(version string) (string, error) {
 		Target:             b.target,
 		Title:              b.title,
 		AssetFiles:         b.assetFiles,
+		Sign:               b.sign,
 	}
 	sout, _, err := b.gh.CreateRelease(version, b.repository, b.isCurrent, option)
 	if err != nil {
